@@ -1,0 +1,179 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Select Case Type & Court Complex</h4>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">
+            Selected District:
+            <strong>{{ session.get('district', 'Not selected') }}</strong>
+          </p>
+          <form method="POST">
+            <input type="hidden" name="district" value="{{ session.get('district', '') }}">
+
+            <!-- Case Type Dropdown -->
+            <div class="mb-3">
+              <label for="case_type" class="form-label">Case Type</label>
+              <select class="form-select" name="case_type" id="case_type" required>
+                <option value="">Select case type...</option>
+                {% for case in [
+                  "CIVIL", "CRIMINAL", "WRIT", "APPEAL", "REVISION", "SUIT", "BAIL", "MISC",
+                  "EXECUTION", "TRANSFER", "CONTEMPT", "REFERENCE", "REVIEW", "PUBLIC INTEREST",
+                  "SERVICE", "FAMILY", "MOTOR ACCIDENT", "LAND ACQUISITION", "LABOUR", "TRIBUNAL",
+                  "INCOME TAX", "CORPORATE", "PROPERTY DISPUTE", "TENANCY", "CONSUMER COMPLAINT",
+                  "ENVIRONMENT", "EDUCATION", "ELECTION", "CYBER CRIME", "ANTI-CORRUPTION",
+                  "SECURITY", "TRADEMARK", "PATENT", "BANKING", "INSURANCE", "REAL ESTATE",
+                  "ARBITRATION", "GST", "FOREIGN EXCHANGE", "IMMIGRATION", "CUSTOMS", "DRUGS & NARCOTICS"
+                ] %}
+                <option value="{{ case }}">{{ case.replace('_', ' ').title() }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Court Complex Dropdown -->
+            <div class="mb-3">
+              <label for="court_complex" class="form-label">Court Complex</label>
+              <select class="form-select" name="court_complex" id="court_complex" required>
+                <option value="">Select court complex...</option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a href="{{ url_for('initialize') }}" class="btn btn-secondary">⬅ Previous</a>
+              <button type="submit" class="btn btn-primary">Next ➜</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    border-radius: 8px;
+  }
+  select.form-select {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+</style>
+
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const rawDistrict = `{{ session.get('district', '') | safe }}`.trim();
+    const normalizedDistrict = rawDistrict
+      .replace(/ District$/i, "")
+      .replace(/ Taluka$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const courtSelect = document.getElementById("court_complex");
+
+    console.log("Raw district:", rawDistrict);
+    console.log("Normalized district:", normalizedDistrict);
+
+    const courtComplexesByDistrict = {
+  // Tamil Nadu
+  "Dindigul": ["District Court", "Sub Court", "Labour Court"],
+  "Chennai": ["City Civil Court", "Family Court", "Small Causes Court", "Labour Court"],
+  "Madurai": ["Madurai Bench", "District Court", "Family Court"],
+  "Coimbatore": ["Principal District Court", "Family Court", "Motor Accident Tribunal"],
+  "Salem": ["District Court", "Sub Court", "Special Court"],
+  "Tirunelveli": ["District Court", "Sessions Court", "Family Court"],
+  "Trichy": ["District Court", "Sub Court", "MACT"],
+  "Vellore": ["District Court", "Family Court"],
+
+  // Maharashtra
+  "Mumbai": ["Bombay High Court", "City Civil Court", "Sessions Court", "Family Court"],
+  "Pune": ["District Court", "Family Court", "MACT"],
+  "Nagpur": ["Nagpur Bench", "District Court", "Labour Court"],
+  "Thane": ["District Court", "Family Court"],
+  "Aurangabad": ["Aurangabad Bench", "District Court"],
+
+  // Karnataka
+  "Bengaluru": ["Karnataka High Court", "City Civil Court", "Family Court", "Sessions Court"],
+  "Mysuru": ["District Court", "Family Court"],
+  "Mangalore": ["District Court", "Labour Court"],
+
+  // Kerala
+  "Thiruvananthapuram": ["Kerala High Court Bench", "District Court", "Family Court"],
+  "Kochi": ["Kerala High Court", "District Court", "MACT"],
+  "Kozhikode": ["District Court", "Sub Court"],
+
+  // Delhi
+  "Delhi": ["Delhi High Court", "Tis Hazari", "Saket", "Dwarka", "Rohini", "Karkardooma", "Patiala House"],
+
+  // Uttar Pradesh
+  "Lucknow": ["Lucknow Bench", "District Court", "Family Court"],
+  "Kanpur": ["District Court", "Sessions Court"],
+  "Varanasi": ["District Court", "Sub Court"],
+  "Agra": ["District Court", "Family Court"],
+  "Prayagraj": ["Allahabad High Court", "District Court"],
+
+  // West Bengal
+  "Kolkata": ["Calcutta High Court", "City Civil Court", "Family Court"],
+  "Howrah": ["District Court", "Sub Court"],
+  "Durgapur": ["District Court"],
+  "Asansol": ["District Court"],
+
+  // Bihar
+  "Patna": ["Patna High Court", "District Court", "Family Court"],
+  "Gaya": ["District Court", "Sub Court"],
+  "Muzaffarpur": ["District Court"],
+
+  // Rajasthan
+  "Jaipur": ["Rajasthan High Court Bench", "District Court", "Family Court"],
+  "Jodhpur": ["Rajasthan High Court", "District Court"],
+  "Udaipur": ["District Court"],
+
+  // Punjab & Haryana
+  "Chandigarh": ["Punjab & Haryana High Court", "District Court"],
+  "Amritsar": ["District Court", "Family Court"],
+  "Ludhiana": ["District Court"],
+
+  // Others
+  "Hyderabad": ["Telangana High Court", "City Civil Court", "Family Court"],
+  "Bhopal": ["Madhya Pradesh High Court Bench", "District Court"],
+  "Indore": ["District Court", "Family Court"],
+  "Ahmedabad": ["Gujarat High Court", "City Civil Court"],
+  "Shimla": ["Himachal Pradesh High Court", "District Court"],
+  "Srinagar": ["Jammu & Kashmir High Court", "District Court"],
+  "Leh": ["District Court"],
+  "Port Blair": ["District Court"],
+  "Aizawl": ["District Court"],
+  "Imphal": ["District Court"],
+  "Itanagar": ["District Court"],
+  "Gangtok": ["District Court"],
+  "Agartala": ["District Court"]
+};
+
+
+    let complexes = courtComplexesByDistrict[normalizedDistrict];
+    if (!complexes) {
+      const match = Object.keys(courtComplexesByDistrict).find(key =>
+        normalizedDistrict.toLowerCase().includes(key.toLowerCase())
+      );
+      complexes = match ? courtComplexesByDistrict[match] : [];
+    }
+
+    if (complexes.length === 0) {
+      const option = document.createElement("option");
+      option.textContent = "⚠️ No court complexes found for " + rawDistrict;
+      option.disabled = true;
+      courtSelect.appendChild(option);
+    } else {
+      complexes.forEach(court => {
+        const option = document.createElement("option");
+        option.value = court;
+        option.textContent = court;
+        courtSelect.appendChild(option);
+      });
+    }
+  });
+</script>
+{% endblock %}

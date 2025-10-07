@@ -1,0 +1,68 @@
+
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header text-white text-center" style="background: linear-gradient(90deg, #007bff, #00c6ff);">
+          <h4 class="mb-0">📄 Case Summary</h4>
+        </div>
+        <div class="card-body">
+
+          {% if parties %}
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item"><strong>Parties:</strong> {{ parties }}</li>
+              <li class="list-group-item"><strong>Petitioners:</strong> {{ petitioners }}</li>
+              <li class="list-group-item"><strong>Respondents:</strong> {{ respondents }}</li>
+              <li class="list-group-item"><strong>Case Type:</strong> {{ case_type }}</li>
+              <li class="list-group-item"><strong>Filing Number:</strong> {{ filing_number }}</li>
+              <li class="list-group-item"><strong>Registration Number:</strong> {{ registration_number }}</li>
+              <li class="list-group-item"><strong>CNR Number:</strong> {{ cnr_number }}</li>
+              <li class="list-group-item"><strong>Judge:</strong> {{ judge_name }}</li>
+              <li class="list-group-item"><strong>Court:</strong> {{ court_name }}</li>
+              <li class="list-group-item"><strong>Nature of Disposal:</strong> {{ disposal_nature }}</li>
+              <li class="list-group-item"><strong>Decision Date:</strong> {{ decision_date }}</li>
+              <li class="list-group-item"><strong>Next Hearing:</strong> {{ next_hearing }}</li>
+              <li class="list-group-item"><strong>Status:</strong> {{ status }}</li>
+              <li class="list-group-item"><strong>Acts & Sections:</strong> {{ acts }}</li>
+            </ul>
+
+            <div class="mt-4 d-flex flex-wrap justify-content-center gap-3">
+  <a href="{{ url_for('download_pdf', case_id=case_id) }}" class="btn btn-success btn-lg">
+    📥 Download Judgment PDF
+  </a>
+  <a href="{{ url_for('download_causelist') }}" class="btn btn-info btn-lg">
+    📥 Download Cause List
+  </a>
+  <a href="{{ url_for('solve_captcha') }}" class="btn btn-secondary btn-lg">
+    ⬅ Back
+  </a>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-dark btn-lg">
+    📊 View Dashboard
+  </a>
+</div>
+
+          {% else %}
+            <div class="alert alert-warning text-center mt-4">
+              ⚠️ No case data found. Please try again.
+            </div>
+            <div class="text-center mt-3">
+              <a href="{{ url_for('solve_captcha') }}" class="btn btn-outline-primary btn-lg">🔁 Try Again</a>
+            </div>
+        
+              
+            </div>
+          {% endif %}
+
+        </div>
+        <div class="card-footer text-muted text-center small">
+          © 2023 | ECourts Scraper v1.0
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

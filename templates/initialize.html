@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Initialize Session</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-3">
+            Click the button below to establish a connection with the ECourts system for the selected district.
+          </p>
+
+          <!-- Initialization Spinner -->
+          <div id="initSection" class="text-center">
+            <button id="initButton" class="btn btn-primary" disabled>
+              <span class="spinner-border spinner-border-sm me-2"></span> Initializing...
+            </button>
+          </div>
+
+          <!-- Next Step Form -->
+          <form method="POST" action="{{ url_for('initialize') }}">
+            <div id="nextSection" class="text-center mt-4 d-none">
+              <p class="text-success fw-semibold">✅ Initialization Complete</p>
+              <button type="submit" class="btn btn-success">Next ➜</button>
+            </div>
+          </form>
+
+          <!-- Back Button -->
+          <div class="text-start mt-3">
+            <a href="{{ url_for('select_district') }}" class="btn btn-secondary">⬅ Previous</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    border-radius: 8px;
+  }
+  .spinner-border-sm {
+    vertical-align: middle;
+  }
+</style>
+
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const initButton = document.getElementById("initButton");
+    const initSection = document.getElementById("initSection");
+    const nextSection = document.getElementById("nextSection");
+
+    // Simulate initialization delay
+    setTimeout(() => {
+      initSection.classList.add("d-none");
+      nextSection.classList.remove("d-none");
+    }, 2000); // 2 seconds delay
+  });
+</script>
+{% endblock %}

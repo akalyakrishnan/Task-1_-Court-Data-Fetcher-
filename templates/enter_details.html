@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-gradient text-white text-center" style="background: linear-gradient(90deg, #007bff, #00c6ff);">
+          <h4 class="mb-0">📄 Enter Case Details</h4>
+        </div>
+        <div class="card-body">
+          <form method="POST" id="caseForm">
+            <!-- Case Number -->
+            <div class="mb-4">
+              <label for="case_number" class="form-label">Case Number</label>
+              <input type="text" class="form-control form-control-lg" name="case_number" id="case_number" placeholder="e.g. 12345" required>
+            </div>
+
+            <!-- Year -->
+            <div class="mb-4">
+              <label for="year" class="form-label">Year</label>
+              <input type="text" class="form-control form-control-lg" name="year" id="year" placeholder="e.g. 2023" required>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="d-flex justify-content-between mt-4">
+              <a href="{{ url_for('select_case_and_complex') }}" class="btn btn-outline-secondary btn-lg">⬅ Previous</a>
+              <button type="submit" class="btn btn-primary btn-lg">Next ➜</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    border-radius: 12px;
+  }
+  .form-label {
+    font-weight: 600;
+  }
+  input::placeholder {
+    color: #bbb;
+  }
+  @media (max-width: 576px) {
+    .btn-lg {
+      font-size: 1rem;
+      padding: 0.6rem 1rem;
+    }
+    .form-control-lg {
+      font-size: 1rem;
+      padding: 0.6rem 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  document.getElementById("caseForm").addEventListener("submit", function(event) {
+    const caseNumber = document.getElementById("case_number").value.trim();
+    const year = document.getElementById("year").value.trim();
+
+    if (!/^\d+$/.test(caseNumber)) {
+      alert("Case Number must be numeric.");
+      event.preventDefault();
+      return;
+    }
+
+    if (!/^\d{4}$/.test(year)) {
+      alert("Year must be a 4-digit number.");
+      event.preventDefault();
+      return;
+    }
+  });
+</script>
+{% endblock %}
